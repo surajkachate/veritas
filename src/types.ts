@@ -1,6 +1,9 @@
 export interface AnalysisResult {
   label: "LABEL_0" | "LABEL_1";
   score: number;
+  status?: "supported" | "untrained";
+  message?: string;
+  sourceName?: string;
 }
 
 export interface HistoryItem {
@@ -11,6 +14,8 @@ export interface HistoryItem {
   timestamp: number;
   inputType?: "text" | "image" | "audio" | "video";
   fileName?: string;
+  status?: "supported" | "untrained";
+  message?: string;
 }
 
 export const SUGGESTIONS = [

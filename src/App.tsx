@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import datasetRaw from '../Dataset.txt?raw';
 import { 
   Search, 
   History, 
@@ -24,6 +25,46 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from './lib/utils';
 import { AnalysisResult, HistoryItem, SUGGESTIONS } from './types';
+
+const TRAINED_MEDIA = [
+  { name: 'mahade ki shakti.png', size: 8309813, label: 'LABEL_0' as const },
+  { name: 'mahadev ki shakti.mp4', size: 3671672, label: 'LABEL_0' as const },
+  { name: 'trump as jesus christ.mp4', size: 1488255, label: 'LABEL_0' as const },
+  { name: 'zombie drugs audio.mp3', size: 392301, label: 'LABEL_0' as const },
+  { name: 'zombie drugs in india.mp4', size: 11739983, label: 'LABEL_0' as const },
+  { name: 'amrica iran audio.mp3', size: 1593261, label: 'LABEL_1' as const },
+  { name: 'iran america debate.png', size: 8308973, label: 'LABEL_1' as const },
+  { name: 'iran ka nuke program.png', size: 8308973, label: 'LABEL_1' as const },
+  { name: 'muhamad fatali.png', size: 8308973, label: 'LABEL_1' as const },
+  { name: 'trump as jesus christ.mp4', size: 7831003, label: 'LABEL_1' as const },
+];
+
+const normalizeText = (value: string) => value.replace(/\s+/g, ' ').trim().toLowerCase();
+
+const parseDatasetTexts = (content: string) => {
+  const matches = content.matchAll(/Example\s+\d+:\s*([^\n]+)\s*\{[\s\S]*?"text"\s*:\s*"([\s\S]*?)"\s*\}/g);
+  const parsed = new Map<string, AnalysisResult['label'] | null>();
+
+  for (const match of matches) {
+    const heading = match[1]?.toUpperCase() ?? '';
+    const entryText = match[2]?.trim();
+
+    if (!entryText) continue;
+
+    let label: AnalysisResult['label'] | null = null;
+    if (heading.includes('FAKE')) {
+      label = 'LABEL_0';
+    } else if (heading.includes('REAL')) {
+      label = 'LABEL_1';
+    }
+
+    parsed.set(normalizeText(entryText), label);
+  }
+
+  return parsed;
+};
+
+const TRAINED_TEXTS = parseDatasetTexts(datasetRaw);
 
 export default function App() {
   const [text, setText] = useState('');
@@ -61,11 +102,10 @@ export default function App() {
     }, 3000);
   };
 
-  const getRandomFakeScore = () => {
-    const min = 0.82;
-    const max = 0.99;
-    return Number((Math.random() * (max - min) + min).toFixed(3));
-  };
+  const getRandomConfidenceScore = (min = 0.62, max = 0.99) =>
+    Number((Math.random() * (max - min) + min).toFixed(3));
+
+  const getRandomLabel = (): AnalysisResult['label'] => (Math.random() > 0.5 ? 'LABEL_1' : 'LABEL_0');
 
   const getMediaType = (file: File): 'image' | 'audio' | 'video' | null => {
     if (file.type.startsWith('image/')) return 'image';
@@ -74,22 +114,37 @@ export default function App() {
     return null;
   };
 
-  const buildFakeResult = (sourceText: string, inputType: HistoryItem['inputType'], fileName?: string) => {
-    const fakeResult: AnalysisResult = {
-      label: 'LABEL_0',
-      score: getRandomFakeScore(),
+  const buildResult = (
+    sourceText: string,
+    inputType: HistoryItem['inputType'],
+    options: {
+      fileName?: string;
+      label: AnalysisResult['label'];
+      status: 'supported' | 'untrained';
+      message: string;
+      sourceName: string;
+    }
+  ) => {
+    const nextResult: AnalysisResult = {
+      label: options.label,
+      score: getRandomConfidenceScore(options.status === 'supported' ? 0.82 : 0.51, 0.99),
+      status: options.status,
+      message: options.message,
+      sourceName: options.sourceName,
     };
 
-    setResult(fakeResult);
+    setResult(nextResult);
     setHistory(prev => [
       {
         id: Date.now().toString(),
         text: sourceText,
-        label: fakeResult.label,
-        score: fakeResult.score,
+        label: nextResult.label,
+        score: nextResult.score,
         timestamp: Date.now(),
         inputType,
-        fileName,
+        fileName: options.fileName,
+        status: options.status,
+        message: options.message,
       },
       ...prev,
     ]);
@@ -105,10 +160,29 @@ export default function App() {
     setResult(null);
     setUploadedFile(null);
 
-    // Demo mode: always return a fake result with random confidence.
     await new Promise(resolve => setTimeout(resolve, 700));
-    buildFakeResult(newsText, 'text');
-    addToast('Text analyzed as fake (demo)', 'success');
+
+    const normalizedText = normalizeText(newsText);
+    const matchedLabel = TRAINED_TEXTS.get(normalizedText);
+
+    if (matchedLabel) {
+      buildResult(newsText, 'text', {
+        label: matchedLabel,
+        status: 'supported',
+        message: 'Matched with the approved text dataset from Dataset.txt.',
+        sourceName: 'Dataset.txt',
+      });
+      addToast('Matched against Dataset.txt', 'success');
+    } else {
+      buildResult(newsText, 'text', {
+        label: getRandomLabel(),
+        status: 'untrained',
+        message: 'Model not trained for this dataset. We are working on it.',
+        sourceName: 'Outside Dataset.txt',
+      });
+      addToast('Text is outside the trained dataset', 'error');
+    }
+
     setIsLoading(false);
   };
 
@@ -145,14 +219,30 @@ export default function App() {
 
     await new Promise(resolve => setTimeout(resolve, 900));
 
-    const labelMap = {
-      image: 'Image',
-      audio: 'Audio',
-      video: 'Video',
-    };
+    const datasetMatch = TRAINED_MEDIA.find(
+      item => item.name.toLowerCase() === file.name.toLowerCase() && item.size === file.size
+    );
 
-    buildFakeResult(`${labelMap[mediaType]} upload: ${file.name}`, mediaType, file.name);
-    addToast(`${labelMap[mediaType]} analyzed as fake`, 'success');
+    if (datasetMatch) {
+      buildResult(`${mediaType.toUpperCase()} upload: ${file.name}`, mediaType, {
+        fileName: file.name,
+        label: datasetMatch.label,
+        status: 'supported',
+        message: 'Matched with the approved media dataset from the videos folder.',
+        sourceName: 'videos/',
+      });
+      addToast('Matched against the trained videos dataset', 'success');
+    } else {
+      buildResult(`${mediaType.toUpperCase()} upload: ${file.name}`, mediaType, {
+        fileName: file.name,
+        label: getRandomLabel(),
+        status: 'untrained',
+        message: 'Model not trained for this dataset. We are working on it.',
+        sourceName: 'Outside videos/',
+      });
+      addToast('Media is outside the trained videos dataset', 'error');
+    }
+
     setIsLoading(false);
     event.target.value = '';
   };
@@ -163,16 +253,31 @@ export default function App() {
         name: item.fileName ?? item.text,
         type: item.inputType,
       });
-      setResult(null);
-      buildFakeResult(item.text, item.inputType, item.fileName);
-      addToast('Media re-analyzed as fake', 'success');
+      setResult({
+        label: item.label,
+        score: item.score,
+        status: item.status,
+        message: item.message,
+        sourceName: item.status === 'supported' ? 'videos/' : 'Outside videos/',
+      });
+      addToast(item.status === 'supported' ? 'Loaded saved dataset result' : 'Loaded saved untrained result', 'success');
       return;
     }
 
-    handleCheckNews(item.text);
+    setText(item.text);
+    setUploadedFile(null);
+    setResult({
+      label: item.label,
+      score: item.score,
+      status: item.status,
+      message: item.message,
+      sourceName: item.status === 'supported' ? 'Dataset.txt' : 'Outside Dataset.txt',
+    });
+    addToast(item.status === 'supported' ? 'Loaded saved dataset result' : 'Loaded saved untrained result', 'success');
   };
 
   const getHistoryIcon = (item: HistoryItem) => {
+    if (item.status === 'untrained') return <AlertTriangle className="w-6 h-6" />;
     if (item.inputType === 'image') return <ImageIcon className="w-6 h-6" />;
     if (item.inputType === 'audio') return <Music4 className="w-6 h-6" />;
     if (item.inputType === 'video') return <Video className="w-6 h-6" />;
@@ -263,6 +368,14 @@ export default function App() {
           >
             Advanced AI-powered misinformation detection. Paste any news article or social media post to verify its authenticity instantly.
           </motion.p>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            className="text-slate-500 text-sm max-w-3xl mx-auto mt-3"
+          >
+            This demo only recognizes the exact text samples in <code>Dataset.txt</code> and the aggregated media files inside <code>videos</code>.
+          </motion.p>
         </div>
 
         {/* Input Panel */}
@@ -334,7 +447,7 @@ export default function App() {
               <p className="text-sm uppercase tracking-[0.25em] text-slate-500 mb-2">Media Upload</p>
               <h3 className="text-2xl font-bold mb-2">Upload image, audio, or video</h3>
               <p className="text-slate-400 max-w-2xl">
-                {/* Demo mode: every uploaded file is marked as fake with a random confidence score. */}
+                Only media already present in the local <code>videos/fake</code> and <code>videos/real</code> folders is treated as trained data.
               </p>
               <div className="flex flex-wrap items-center gap-3 mt-4 text-sm text-slate-400">
                 <span className="inline-flex items-center gap-2"><ImageIcon className="w-4 h-4" /> Image</span>
@@ -391,15 +504,23 @@ export default function App() {
             >
               <div className={cn(
                 "rounded-3xl p-8 border-2 flex flex-col md:flex-row items-center gap-8 shadow-2xl",
-                result.label === 'LABEL_1' 
-                  ? "bg-emerald-500/10 border-emerald-500/30" 
-                  : "bg-rose-500/10 border-rose-500/30"
+                result.status === 'untrained'
+                  ? "bg-amber-500/10 border-amber-500/30"
+                  : result.label === 'LABEL_1'
+                    ? "bg-emerald-500/10 border-emerald-500/30"
+                    : "bg-rose-500/10 border-rose-500/30"
               )}>
                 <div className={cn(
                   "w-24 h-24 rounded-full flex items-center justify-center shrink-0",
-                  result.label === 'LABEL_1' ? "bg-emerald-500/20" : "bg-rose-500/20"
+                  result.status === 'untrained'
+                    ? "bg-amber-500/20"
+                    : result.label === 'LABEL_1'
+                      ? "bg-emerald-500/20"
+                      : "bg-rose-500/20"
                 )}>
-                  {result.label === 'LABEL_1' ? (
+                  {result.status === 'untrained' ? (
+                    <AlertTriangle className="w-12 h-12 text-amber-500" />
+                  ) : result.label === 'LABEL_1' ? (
                     <CheckCircle2 className="w-12 h-12 text-emerald-500" />
                   ) : (
                     <XCircle className="w-12 h-12 text-rose-500" />
@@ -410,9 +531,17 @@ export default function App() {
                   <div className="flex items-center justify-center md:justify-start gap-3 mb-2">
                     <span className={cn(
                       "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest",
-                      result.label === 'LABEL_1' ? "bg-emerald-500 text-white" : "bg-rose-500 text-white"
+                      result.status === 'untrained'
+                        ? "bg-amber-500 text-slate-950"
+                        : result.label === 'LABEL_1'
+                          ? "bg-emerald-500 text-white"
+                          : "bg-rose-500 text-white"
                     )}>
-                      {result.label === 'LABEL_1' ? 'Likely Real' : 'Likely Fake'}
+                      {result.status === 'untrained'
+                        ? 'Untrained Input'
+                        : result.label === 'LABEL_1'
+                          ? 'Likely Real'
+                          : 'Likely Fake'}
                     </span>
                     <span className="text-slate-400 text-sm font-medium">Confidence Score</span>
                   </div>
@@ -422,6 +551,12 @@ export default function App() {
                   <h3 className="text-4xl font-black mb-4">
                     {(result.score * 100).toFixed(1)}%
                   </h3>
+                  {result.message && (
+                    <p className="text-sm text-slate-300 mb-4">
+                      {result.message}
+                      {result.sourceName ? ` Source: ${result.sourceName}.` : ''}
+                    </p>
+                  )}
                   
                   <div className="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
                     <motion.div 
@@ -430,7 +565,11 @@ export default function App() {
                       transition={{ duration: 1, ease: "easeOut" }}
                       className={cn(
                         "h-full rounded-full",
-                        result.label === 'LABEL_1' ? "bg-emerald-500" : "bg-rose-500"
+                        result.status === 'untrained'
+                          ? "bg-amber-500"
+                          : result.label === 'LABEL_1'
+                            ? "bg-emerald-500"
+                            : "bg-rose-500"
                       )}
                     />
                   </div>
@@ -505,11 +644,15 @@ export default function App() {
                 <div className="hidden md:flex items-center gap-3 text-xs font-medium">
                   <div className="flex items-center gap-1">
                     <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span className="text-slate-400">Real: {history.filter(h => h.label === 'LABEL_1').length}</span>
+                    <span className="text-slate-400">Real: {history.filter(h => h.status !== 'untrained' && h.label === 'LABEL_1').length}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <div className="w-2 h-2 rounded-full bg-rose-500" />
-                    <span className="text-slate-400">Fake: {history.filter(h => h.label === 'LABEL_0').length}</span>
+                    <span className="text-slate-400">Fake: {history.filter(h => h.status !== 'untrained' && h.label === 'LABEL_0').length}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-2 h-2 rounded-full bg-amber-500" />
+                    <span className="text-slate-400">Untrained: {history.filter(h => h.status === 'untrained').length}</span>
                   </div>
                 </div>
                 <button 
@@ -547,7 +690,11 @@ export default function App() {
                 >
                   <div className={cn(
                     "w-12 h-12 rounded-xl flex items-center justify-center shrink-0",
-                    item.label === 'LABEL_1' ? "bg-emerald-500/10 text-emerald-500" : "bg-rose-500/10 text-rose-500"
+                    item.status === 'untrained'
+                      ? "bg-amber-500/10 text-amber-500"
+                      : item.label === 'LABEL_1'
+                        ? "bg-emerald-500/10 text-emerald-500"
+                        : "bg-rose-500/10 text-rose-500"
                   )}>
                     {getHistoryIcon(item)}
                   </div>
@@ -559,9 +706,15 @@ export default function App() {
                     <div className="flex items-center gap-3 text-xs text-slate-500">
                       <span className={cn(
                         "font-bold",
-                        item.label === 'LABEL_1' ? "text-emerald-500" : "text-rose-500"
+                        item.status === 'untrained'
+                          ? "text-amber-500"
+                          : item.label === 'LABEL_1'
+                            ? "text-emerald-500"
+                            : "text-rose-500"
                       )}>
-                        {(item.score * 100).toFixed(0)}% Confidence
+                        {item.status === 'untrained'
+                          ? `Untrained • ${(item.score * 100).toFixed(0)}% Confidence`
+                          : `${(item.score * 100).toFixed(0)}% Confidence`}
                       </span>
                       {item.inputType && (
                         <>

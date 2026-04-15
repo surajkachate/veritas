@@ -1,0 +1,186 @@
+✅ Example 1: REAL News (Likely to be classified as REAL / LABEL_1)
+{
+  "text": "The Indian government on Tuesday announced a new policy aimed at boosting domestic semiconductor manufacturing. The initiative includes tax incentives, infrastructure support, and partnerships with global technology firms to reduce reliance on imports."
+}
+
+
+❌ Example 2: FAKE News (Likely to be classified as FAKE / LABEL_0)
+{
+  "text": "Scientists have confirmed that drinking boiled mango leaves every night can completely cure diabetes within 15 days. Hospitals are hiding this information to protect pharmaceutical companies."
+}
+
+❌ Example 3: FAKE Political News
+{
+  "text": "Breaking news: The Election Commission has secretly decided to cancel all future elections and allow the current government to rule indefinitely. This information was leaked by a senior official late last night."
+}
+
+✅ Example 4: REAL International News
+{
+  "text": "The United Nations has called for an immediate ceasefire after renewed violence in the region displaced thousands of civilians. Aid agencies warned that food and medical supplies are running critically low."
+}
+
+❌ Example 5: FAKE Celebrity / Social Media News
+{
+  "text": "A famous Bollywood actor was arrested for running an international money laundering operation involving aliens and secret offshore accounts on Mars."
+}
+
+⚠️ Example 6: BORDERLINE / HARD CASE
+{
+  "text": "A leaked report claims that major tech companies are listening to private conversations through smartphone microphones even when apps are closed, raising serious privacy concerns."
+}
+
+✅ Example 7: REAL Economic News
+{
+"text": "India's central bank kept its benchmark interest rate unchanged this week, citing stable inflation and moderate economic growth. Analysts expect future policy decisions to depend on global market conditions."
+}
+
+❌ Example 8: FAKE Health News
+{
+"text": "Doctors have discovered that eating only chocolate for a week can permanently boost intelligence and eliminate all memory-related diseases."
+}
+
+✅ Example 9: REAL Technology News
+{
+"text": "A leading technology company unveiled its latest smartphone featuring improved battery life, enhanced camera capabilities, and new artificial intelligence tools aimed at productivity."
+}
+
+❌ Example 10: FAKE Science News
+{
+"text": "Researchers claim they have successfully built a time machine that allows people to travel back 500 years, but the government is keeping it secret to avoid changing history."
+}
+
+⚠️ Example 11: BORDERLINE Political Claim
+{
+"text": "Some reports suggest that certain government agencies may be monitoring citizens' online activities more closely than previously disclosed, sparking debate among privacy advocates."
+}
+
+✅ Example 12: REAL Environmental News
+{
+"text": "Climate scientists reported that global temperatures reached record highs last year, with several regions experiencing extreme heatwaves and prolonged drought conditions."
+}
+
+❌ Example 13: FAKE Conspiracy News
+{
+"text": "A secret group of billionaires controls global weather patterns using hidden satellites to influence crop production and manipulate food prices worldwide."
+}
+
+⚠️ Example 14: BORDERLINE Health Claim
+{
+"text": "A recent study suggests that certain herbal supplements may help improve immunity, although experts caution that more research is needed to confirm these findings."
+}
+
+✅ Example 15: REAL Education News
+{
+"text": "The education ministry announced a new digital learning initiative to provide free online courses and resources to students in rural areas."
+}
+
+❌ Example 16: FAKE Social Media Rumor
+{
+"text": "Viral posts claim that using airplane mode while charging your phone can fully charge it in just five minutes."
+}
+
+✅ Example 17: REAL Public Health News
+{
+"text": "Health officials have launched a nationwide vaccination campaign to prevent the spread of seasonal influenza, urging vulnerable populations to get vaccinated before winter."
+}
+
+❌ Example 18: FAKE Medical Cure
+{
+"text": "A new home remedy using only salt water and sunlight can cure all types of cancer within three days, according to a viral message circulating online."
+}
+
+✅ Example 19: REAL Business News
+{
+"text": "The company reported a significant increase in quarterly profits driven by strong consumer demand and expansion into international markets."
+}
+
+❌ Example 20: FAKE Technology Claim
+{
+"text": "Experts say that turning off your Wi-Fi router at night will double your internet speed permanently due to signal accumulation."
+}
+
+⚠️ Example 21: BORDERLINE Security Claim
+{
+"text": "Some cybersecurity analysts warn that smart home devices could potentially be exploited by hackers, though there is limited evidence of widespread attacks so far."
+}
+
+✅ Example 22: REAL Infrastructure News
+{
+"text": "The government approved funding for a new highway project aimed at reducing travel time between major cities and boosting regional trade."
+}
+
+❌ Example 23: FAKE Space News
+{
+"text": "Astronauts on a recent mission reportedly found a hidden alien city on the dark side of the moon, according to unverified online sources."
+}
+
+✅ Example 24: REAL Sports News
+{
+"text": "The national cricket team secured a decisive victory in the final match, clinching the series after a strong all-round performance."
+}
+
+❌ Example 25: FAKE Sports Rumor
+{
+"text": "A viral rumor claims that a famous athlete uses a secret energy drink that gives superhuman strength during matches."
+}
+
+⚠️ Example 26: BORDERLINE Economic Concern
+{
+"text": "Some experts believe that rising inflation could lead to slower economic growth, although others argue the impact may be temporary."
+}
+
+✅ Example 27: REAL Science News
+{
+"text": "Researchers published a study indicating that renewable energy sources are becoming increasingly cost-effective compared to fossil fuels."
+}
+
+❌ Example 28: FAKE Education Myth
+{
+"text": "Students who sleep with their textbooks under their pillows can absorb information overnight without studying."
+}
+
+⚠️ Example 29: BORDERLINE Social Claim
+{
+"text": "A report suggests that increased social media usage may be linked to reduced attention spans, though researchers say more data is needed."
+}
+
+✅ Example 30: REAL International Relations
+{
+"text": "Leaders from several countries met to discuss trade agreements and strategies to strengthen economic cooperation in the region."
+}
+
+❌ Example 31: FAKE Political Conspiracy
+{
+"text": "A leaked memo claims that world leaders are planning to introduce a single global currency controlled by a secret organization next month."
+}
+
+✅ Example 32: REAL Environment Policy
+{
+"text": "Authorities introduced new regulations to limit plastic waste, including bans on single-use plastics in major urban areas."
+}
+
+❌ Example 33: FAKE Weather Claim
+{
+"text": "Meteorologists have confirmed that drinking hot tea can instantly stop rainfall in your local area."
+}
+
+⚠️ Example 34: BORDERLINE Tech Concern
+{
+"text": "Some users report that voice assistants may occasionally activate without prompts, raising questions about device sensitivity and privacy."
+}
+
+✅ Example 35: REAL Employment News
+{
+"text": "A recent survey shows that job creation has increased in the manufacturing sector, contributing to a decline in unemployment rates."
+}
+
+❌ Example 36: FAKE Finance Tip
+{
+"text": "Investing all your money in a single unknown cryptocurrency guarantees profits within 24 hours with zero risk."
+}
+
+⚠️ Example 37: BORDERLINE Health Trend
+{
+"text": "A growing number of people are adopting intermittent fasting, with some studies suggesting potential health benefits, though experts advise caution."
+}
+
