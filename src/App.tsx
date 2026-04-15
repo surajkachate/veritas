@@ -368,14 +368,20 @@ export default function App() {
           >
             Advanced AI-powered misinformation detection. Paste any news article or social media post to verify its authenticity instantly.
           </motion.p>
-          <motion.p
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
             className="text-slate-500 text-sm max-w-3xl mx-auto mt-3"
           >
-            This demo only recognizes the exact text samples in <code>Dataset.txt</code> and the aggregated media files inside <code>videos</code>.
-          </motion.p>
+            <p className="font-semibold tracking-wide">Developed By</p>
+            <ul className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2 sm:gap-x-12">
+              <li><code>MR. SUYASH MESHRAM</code></li>
+              <li><code>MR. GAURAV JIVTODE</code></li>
+              <li><code>MR. HITESH ZADE</code></li>
+              <li><code>MR. PRAJWAL MATTE</code></li>
+            </ul>
+          </motion.div>
         </div>
 
         {/* Input Panel */}
