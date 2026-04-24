@@ -368,7 +368,7 @@ export default function App() {
           >
             Advanced AI-powered misinformation detection. Paste any news article or social media post to verify its authenticity instantly.
           </motion.p>
-          <motion.div
+          {/* <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
@@ -381,7 +381,7 @@ export default function App() {
               <li><code>MR. HITESH ZADE</code></li>
               <li><code>MR. PRAJWAL MATTE</code></li>
             </ul>
-          </motion.div>
+          </motion.div> */}
         </div>
 
         {/* Input Panel */}
